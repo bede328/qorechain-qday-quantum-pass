@@ -1,3 +1,36 @@
+# Q-Day Demo — Quantum Pass (QoreChain "Build Before Q-Day")
+
+A beginner **Quantum Pass** entry for the QoreChain developer fest **Build Before Q-Day**
+(https://build.qorechain.io): a small Solidity app scaffolded, tested and deployed on the
+QoreChain testnet, with **one hybrid-signed transaction verified on chain**.
+
+## What it does
+
+- A `Counter` smart contract (stores one number, `increment()` emits `CountChanged`).
+- The deploy + interaction flow sends a transaction signed with **two keys at once**:
+  a classical secp256k1 key and a post-quantum **ML-DSA-87** key (NIST FIPS 204).
+- The QoreChain validators check both signatures. The transaction carries a
+  `PQCHybridSignature` extension and the chain emits a `pqc_hybrid_verify` event
+  with status `verified` — readable from the public REST endpoint and the explorer.
+
+## Proof (testnet `qorechain-diana`, EVM chain ID 9800)
+
+- Testnet account (EVM): `0x11e5022C83C57016BBA6DE1F9d13ADa4b4BfF995`
+- Testnet account (native): `qor1z8jsytyrc4cpdwaxmc0e6yad5j6tl7v46ljztc`
+- Hybrid-signed transaction (window open): `TBD` — verify with:
+  `curl -s https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/<HASH> | jq '.tx_response.events[] | select(.type=="pqc_hybrid_verify")'`
+  (expect `"code": 0`, a 4,627-byte ML-DSA-87 signature, `pqc_hybrid_verify` status `verified`)
+- Counter contract: `TBD`
+- Demo video (≤3 min): `TBD`
+
+## Credits
+
+Built with the QoreChain kits and templates: `create-qorechain-dapp` 0.14.0,
+`@qorechain/sdk` and `@qorechain/evm` (^0.14.0), Hardhat 3.
+Tutorial: QoreChain docs, Workshop 1 — "Your first hybrid-signed transaction".
+
+---
+
 # QoreChain Hardhat starter
 
 A [Hardhat 3](https://hardhat.org) project for the QoreChain EVM, using the
@@ -62,12 +95,7 @@ pnpm window recovery-code   # prints a new QRC1 code (generatePqcRecoveryCode)
 Keep a copy of the code apart from the private key and keep using the same
 one: a different code gives the account a different ML-DSA-87 key. If the
 account already has a key registered by another wallet, open the window from
-that wallet instead. An account registered with this helper before SDK 0.13.0
-has a different key registered; `pnpm window status` then shows
-"registered, but NOT this key". Rotate it to the recovery-code key with
-`rotatePqcKeyMsg` (MsgRotatePQCKey), loading the old key with
-`unifiedAccountFromSeed(seed, { legacySeedDerivation: true })` (see the
-`@qorechain/sdk` README).
+that wallet instead.
 
 - The window bounds blocks, EVM transactions, and the total they may spend:
   value **plus** the maximum fee (gas limit x fee cap) of each transaction.
@@ -101,3 +129,7 @@ ignition/modules/Counter.ts    the deploy module
 scripts/window.ts              the EVM window helper (pnpm window)
 hardhat.config.ts              compiler settings and the QoreChain networks
 ```
+
+## Licence
+
+MIT — see [LICENSE](LICENSE).
